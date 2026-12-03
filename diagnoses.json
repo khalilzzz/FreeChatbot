@@ -1,0 +1,628 @@
+{
+  "diagnoses": [
+    {
+      "id": "diag_fixed_001",
+      "domain": "ligne_fixe",
+      "title": "Ligne fixe / Freebox: baisse de débit + micro-coupures intermittentes",
+      "entrypoint": {
+        "summary": "Subscriber reports reduced throughput and intermittent disconnections, worse in the evening.",
+        "signals": [
+          "Débit nettement inférieur à l'habitude",
+          "Micro-coupures (PPP/DHCP) ou perte de synchro",
+          "Dégradation surtout aux heures de pointe"
+        ]
+      },
+      "nodes": [
+        {
+          "id": "fixed_n1",
+          "label": "État de synchronisation et stabilité de la ligne",
+          "question": "Les indicateurs de synchro (DSL/FTTH) montrent-ils une instabilité (désynchros récentes, marge de bruit fluctuante, erreurs CRC/FEC en hausse) ?",
+          "branches": [
+            {
+              "id": "fixed_n1_yes",
+              "condition": "yes",
+              "next": "fixed_n2",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "line_metrics",
+                  "params": {
+                    "window_minutes": 120,
+                    "metrics": ["sync_events", "snr_variation", "crc_rate", "fec_rate", "attenuation"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Rechercher corrélation erreurs/horaires, suspicion perturbation locale (DLM, diaphonie, connectique, PTO/DTI)."
+                }
+              ],
+              "expected_evidence": [
+                "Pics CRC/FEC",
+                "Événements de désynchronisation",
+                "Chutes SNR"
+              ]
+            },
+            {
+              "id": "fixed_n1_no",
+              "condition": "no",
+              "next": "fixed_n3",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "speedtest_history",
+                  "params": {
+                    "days": 7
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Si la ligne est stable, investiguer la saturation LAN/Wi-Fi, QoS, équipements, ou congestion réseau amont."
+                }
+              ],
+              "expected_evidence": [
+                "Pas de désynchro",
+                "Erreurs faibles/stables",
+                "SNR stable"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fixed_n2",
+          "label": "Isolation / environnement physique",
+          "question": "Après isolement (test DTI/prise principale, retrait rallonges CPL/prises multiples), la stabilité s'améliore-t-elle ?",
+          "branches": [
+            {
+              "id": "fixed_n2_yes",
+              "condition": "yes",
+              "next": "fixed_outcome_local_issue",
+              "actions": [
+                {
+                  "type": "standard_response_ref",
+                  "ref": "SR_FIXED_ISOLATION_STEPS"
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Conclure à un problème interne (câblage, prises, CPL, alim). Proposer remediation + re-test 24h."
+                }
+              ],
+              "expected_evidence": [
+                "Baisse erreurs",
+                "Plus de désynchros",
+                "SNR plus stable"
+              ]
+            },
+            {
+              "id": "fixed_n2_no",
+              "condition": "no",
+              "next": "fixed_outcome_provider_issue",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "open_ticket",
+                  "params": {
+                    "category": "access_line_instability",
+                    "priority": "normal"
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Suspecter incident boucle locale/PM/OLT/DSLAM. Escalader avec métriques jointes."
+                }
+              ],
+              "expected_evidence": [
+                "Instabilité persiste en configuration minimale",
+                "Synchro toujours fluctuante"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fixed_n3",
+          "label": "Goulot d'étranglement local vs amont",
+          "question": "La baisse de débit est-elle reproduite en Ethernet direct (Wi-Fi off / un seul device) ?",
+          "branches": [
+            {
+              "id": "fixed_n3_yes",
+              "condition": "yes",
+              "next": "fixed_outcome_network_congestion_or_profile",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "check_access_profile",
+                  "params": {
+                    "fields": ["provisioned_rate", "dslam_profile", "ont_profile"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Vérifier profil/bride, incident de collecte, congestion. Comparer heures pleines/creuses."
+                }
+              ],
+              "expected_evidence": [
+                "Débit bas en Ethernet",
+                "Profil OK ou anomalie de provisioning"
+              ]
+            },
+            {
+              "id": "fixed_n3_no",
+              "condition": "no",
+              "next": "fixed_outcome_lan_wifi_issue",
+              "actions": [
+                {
+                  "type": "standard_response_ref",
+                  "ref": "SR_FIXED_WIFI_OPTIMIZATION"
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Conclure souci LAN/Wi-Fi (canal, interférences, mesh, 2.4/5GHz). Proposer optimisation."
+                }
+              ],
+              "expected_evidence": [
+                "Ethernet OK",
+                "Wi-Fi dégradé"
+              ]
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "fixed_outcome_local_issue",
+          "summary": "Probable problème interne (câblage/parasites/CPL/alimentation).",
+          "resolution_hints": [
+            "Test sur prise principale / DTI",
+            "Retirer CPL/rallonges",
+            "Changer alimentation si doute",
+            "Surveiller 24h"
+          ]
+        },
+        {
+          "id": "fixed_outcome_provider_issue",
+          "summary": "Probable problème boucle locale / équipement réseau. Ouverture ticket nécessaire.",
+          "resolution_hints": [
+            "Joindre métriques (SNR, erreurs, désynchros)",
+            "Planifier intervention si besoin",
+            "Informer délais et suivi"
+          ]
+        },
+        {
+          "id": "fixed_outcome_network_congestion_or_profile",
+          "summary": "Débit bas en Ethernet: vérifier provisioning/profil et congestion amont.",
+          "resolution_hints": [
+            "Contrôle profil d'accès",
+            "Comparer heures pleines/creuses",
+            "Escalade si incident collecte"
+          ]
+        },
+        {
+          "id": "fixed_outcome_lan_wifi_issue",
+          "summary": "Débit OK en Ethernet: souci Wi-Fi/LAN local probable.",
+          "resolution_hints": [
+            "Optimiser canaux, emplacement, bande 5GHz",
+            "Tester autre appareil",
+            "Vérifier mesh/répéteurs"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diag_mobile_001",
+      "domain": "mobile",
+      "title": "Mobile: appels qui coupent + data instable (4G/5G) selon lieux",
+      "entrypoint": {
+        "summary": "Subscriber reports dropped calls and unstable mobile data, varies by location and time.",
+        "signals": [
+          "Appels interrompus (VoLTE/CSFB)",
+          "Débit data erratique",
+          "Problème dépendant du lieu"
+        ]
+      },
+      "nodes": [
+        {
+          "id": "mob_n1",
+          "label": "Couverture vs terminal / configuration",
+          "question": "Le problème est-il reproductible sur plusieurs lieux (domicile + extérieur) et avec un autre terminal ou une autre SIM ?",
+          "branches": [
+            {
+              "id": "mob_n1_yes",
+              "condition": "yes",
+              "next": "mob_n2",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "network_incident_check",
+                  "params": {
+                    "radius_km": 5,
+                    "services": ["voice", "data"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Si multi-lieux et multi-terminaux: privilégier piste réseau/incident."
+                }
+              ],
+              "expected_evidence": [
+                "Problème observé dans zones variées",
+                "Reproduit sur autre terminal/SIM"
+              ]
+            },
+            {
+              "id": "mob_n1_no",
+              "condition": "no",
+              "next": "mob_n3",
+              "actions": [
+                {
+                  "type": "advisor_note",
+                  "text": "Si dépend d'un seul lieu ou d'un seul terminal: investiguer paramètres, VoLTE/Wi-Fi calling, APN, mises à jour."
+                },
+                {
+                  "type": "standard_response_ref",
+                  "ref": "SR_MOB_DEVICE_SETTINGS_BASELINE"
+                }
+              ],
+              "expected_evidence": [
+                "Problème lié à un lieu précis",
+                "Ou lié à un modèle/OS"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mob_n2",
+          "label": "Type de défaut réseau (capacité vs radio)",
+          "question": "Les symptômes apparaissent-ils majoritairement aux heures de pointe avec signal radio correct (RSRP/RSRQ acceptables) ?",
+          "branches": [
+            {
+              "id": "mob_n2_yes",
+              "condition": "yes",
+              "next": "mob_outcome_capacity_congestion",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "cell_capacity_snapshot",
+                  "params": {
+                    "window_minutes": 60,
+                    "kpis": ["prb_utilization", "drop_call_rate", "throughput_p50", "throughput_p10"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Suspecter congestion capacité (PRB haut). Escalader vers optimisation radio."
+                }
+              ],
+              "expected_evidence": [
+                "PRB utilization élevé",
+                "Débit p10 très bas",
+                "Drop call rate en hausse"
+              ]
+            },
+            {
+              "id": "mob_n2_no",
+              "condition": "no",
+              "next": "mob_outcome_radio_quality",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "radio_quality_check",
+                  "params": {
+                    "metrics": ["rsrp", "rsrq", "sinr", "handover_fail_rate"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Suspecter problème qualité radio (couverture, interférences, handover). Proposer tests et escalade."
+                }
+              ],
+              "expected_evidence": [
+                "SINR faible / RSRQ mauvais",
+                "Handover failures",
+                "Signal instable"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "mob_n3",
+          "label": "Voix: VoLTE / appels Wi-Fi / fallback",
+          "question": "Les coupures d’appel surviennent-elles uniquement en 4G/5G (VoLTE) et disparaissent-elles en 3G/2G ou en appels Wi-Fi ?",
+          "branches": [
+            {
+              "id": "mob_n3_yes",
+              "condition": "yes",
+              "next": "mob_outcome_volte_config_or_interop",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "check_subscriber_features",
+                  "params": {
+                    "features": ["volte", "vowifi", "5g"]
+                  }
+                },
+                {
+                  "type": "standard_response_ref",
+                  "ref": "SR_MOB_VOLTE_VOWIFI_TROUBLESHOOT"
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Piste VoLTE/vowifi interop ou paramétrage terminal/IMS. Collecter logs si possible."
+                }
+              ],
+              "expected_evidence": [
+                "Problème lié à VoLTE/IMS",
+                "Amélioration en CS voice (3G/2G) ou VoWiFi"
+              ]
+            },
+            {
+              "id": "mob_n3_no",
+              "condition": "no",
+              "next": "mob_outcome_device_or_sim",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "sim_health_check",
+                  "params": {
+                    "checks": ["auth_errors", "sim_swap_history", "profile_refresh"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Piste SIM/terminal (antenne, OS, mises à jour). Proposer test SIM croisée."
+                }
+              ],
+              "expected_evidence": [
+                "Erreurs d'auth",
+                "Historique SIM suspect",
+                "Problème persiste quel que soit mode voix"
+              ]
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "mob_outcome_capacity_congestion",
+          "summary": "Congestion capacité probable sur cellule(s) aux heures de pointe.",
+          "resolution_hints": [
+            "Escalade optimisation radio",
+            "Informer variabilité heures pleines",
+            "Proposer bascule 4G/5G selon tests"
+          ]
+        },
+        {
+          "id": "mob_outcome_radio_quality",
+          "summary": "Qualité radio insuffisante (couverture/interférences/handover).",
+          "resolution_hints": [
+            "Tester déplacements / extérieur",
+            "Remonter zone précise + horaires",
+            "Escalade couverture"
+          ]
+        },
+        {
+          "id": "mob_outcome_volte_config_or_interop",
+          "summary": "Problème probable VoLTE/IMS (interop ou paramétrage).",
+          "resolution_hints": [
+            "Vérifier options VoLTE/VoWiFi",
+            "MAJ OS/Carrier settings",
+            "Refresh profil opérateur"
+          ]
+        },
+        {
+          "id": "mob_outcome_device_or_sim",
+          "summary": "Problème probable terminal/SIM.",
+          "resolution_hints": [
+            "Test SIM croisée",
+            "Remplacement SIM si erreurs",
+            "Vérifier antenne / mode réseau"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diag_billing_001",
+      "domain": "facturation_et_compte",
+      "title": "Compte: prélèvement rejeté + service partiellement suspendu + incohérences espace abonné",
+      "entrypoint": {
+        "summary": "Subscriber sees failed direct debit, partial service restriction, and inconsistent status in account portal.",
+        "signals": [
+          "Paiement rejeté / impayé",
+          "Services limités ou suspension partielle",
+          "Espace abonné affiche informations contradictoires"
+        ]
+      },
+      "nodes": [
+        {
+          "id": "bill_n1",
+          "label": "Statut de paiement et cause du rejet",
+          "question": "Le rejet de prélèvement est-il confirmé côté back-office (statut bancaire) ou s'agit-il d'un décalage d'affichage (portail) ?",
+          "branches": [
+            {
+              "id": "bill_n1_yes",
+              "condition": "yes",
+              "next": "bill_n2",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "payment_status",
+                  "params": {
+                    "fields": ["mandate_status", "last_debit_result", "rejection_reason", "outstanding_amount"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Confirmer motif rejet (provision, mandat, opposition). Proposer régularisation et délais de réactivation."
+                }
+              ],
+              "expected_evidence": [
+                "Rejet confirmé",
+                "Motif bancaire disponible",
+                "Montant dû"
+              ]
+            },
+            {
+              "id": "bill_n1_no",
+              "condition": "no",
+              "next": "bill_n3",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "portal_cache_check",
+                  "params": {
+                    "checks": ["replication_lag", "cache_age", "last_sync"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Si décalage portail, expliquer latence de mise à jour et fournir statut source-of-truth."
+                }
+              ],
+              "expected_evidence": [
+                "Back-office OK",
+                "Portail en retard de sync"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bill_n2",
+          "label": "Impact service et réactivation",
+          "question": "La suspension est-elle automatique (impayé) ou déclenchée par une anomalie de compte (mandat expiré, coordonnées invalides) ?",
+          "branches": [
+            {
+              "id": "bill_n2_yes",
+              "condition": "yes",
+              "next": "bill_outcome_reactivation_path",
+              "actions": [
+                {
+                  "type": "standard_response_ref",
+                  "ref": "SR_BILLING_REGULARIZE_REACTIVATE"
+                },
+                {
+                  "type": "tool_call",
+                  "tool": "reactivation_eta",
+                  "params": {
+                    "after_payment_minutes_range": [15, 240]
+                  }
+                }
+              ],
+              "expected_evidence": [
+                "Règle suspension impayé",
+                "ETA réactivation disponible"
+              ]
+            },
+            {
+              "id": "bill_n2_no",
+              "condition": "no",
+              "next": "bill_outcome_account_anomaly",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "account_validation",
+                  "params": {
+                    "checks": ["iban_format", "mandate_signature", "identity_match", "billing_address"]
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Traiter anomalie de compte: mise à jour IBAN/mandat, vérification identité, puis relance prélèvement."
+                }
+              ],
+              "expected_evidence": [
+                "Mandat invalide/expiré",
+                "IBAN incorrect",
+                "Mismatch identité"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bill_n3",
+          "label": "Incohérence espace abonné",
+          "question": "L'incohérence disparaît-elle après rafraîchissement (logout/login) et est-elle liée à un changement récent (offre, RIB, déménagement) ?",
+          "branches": [
+            {
+              "id": "bill_n3_yes",
+              "condition": "yes",
+              "next": "bill_outcome_portal_inconsistency",
+              "actions": [
+                {
+                  "type": "standard_response_ref",
+                  "ref": "SR_PORTAL_SYNC_DELAY"
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Expliquer délai de propagation après changement. Donner statut back-office comme référence."
+                }
+              ],
+              "expected_evidence": [
+                "Changement récent",
+                "Cache/latence de propagation"
+              ]
+            },
+            {
+              "id": "bill_n3_no",
+              "condition": "no",
+              "next": "bill_outcome_escalate_portal_bug",
+              "actions": [
+                {
+                  "type": "tool_call",
+                  "tool": "open_ticket",
+                  "params": {
+                    "category": "portal_inconsistency_billing",
+                    "priority": "normal"
+                  }
+                },
+                {
+                  "type": "advisor_note",
+                  "text": "Suspecter bug portail / réplication. Escalader avec captures/logs, timestamps."
+                }
+              ],
+              "expected_evidence": [
+                "Incohérence persistante",
+                "Aucun changement récent"
+              ]
+            }
+          ]
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "bill_outcome_reactivation_path",
+          "summary": "Impayé confirmé: guider régularisation et informer délai de réactivation.",
+          "resolution_hints": [
+            "Paiement immédiat si possible",
+            "Communication claire sur ETA",
+            "Vérifier que contact email/SMS est à jour"
+          ]
+        },
+        {
+          "id": "bill_outcome_account_anomaly",
+          "summary": "Anomalie de mandat/coordonnées: correction nécessaire avant réactivation.",
+          "resolution_hints": [
+            "Mettre à jour RIB/mandat",
+            "Relancer prélèvement",
+            "Suivre statut back-office"
+          ]
+        },
+        {
+          "id": "bill_outcome_portal_inconsistency",
+          "summary": "Incohérence liée à latence de sync après changement récent.",
+          "resolution_hints": [
+            "Attendre propagation",
+            "Statut back-office comme référence",
+            "Proposer vérification ultérieure"
+          ]
+        },
+        {
+          "id": "bill_outcome_escalate_portal_bug",
+          "summary": "Incohérence persistante: escalade bug portail/reconcil.",
+          "resolution_hints": [
+            "Ouvrir ticket",
+            "Joindre timestamps, captures, identifiants anonymisés",
+            "Suivi incident"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "_comment": "Small fixes on top of the provided diagnoses.json, which is kept untouched. (1) The 6 SR_* references do not exist in the database: each is mapped to the closest real standard response (rt.id), chosen by reading the candidates. (2) bill_n1 and bill_n2 ask 'X or Y?' questions with yes/no branches, so each branch gets an explicit label.",
+  "standard_responses": {
+    "SR_FIXED_ISOLATION_STEPS": {
+      "rt_ids": ["67f3dc9e053b39a6bc54ae8f"],
+      "note": "DdS 16 - Optimisation des branchements Freeplugs (power strip / CPL wiring fixes)"
+    },
+    "SR_FIXED_WIFI_OPTIMIZATION": {
+      "rt_ids": ["6528639529b1ec7a52cd8986"],
+      "note": "RT126 - Optimisation du Wi-Fi via l'application Freebox Connect"
+    },
+    "SR_MOB_DEVICE_SETTINGS_BASELINE": {
+      "rt_ids": ["652863e7cd969146bddd66da"],
+      "note": "RT180 - Défaut appels / sms / mms (partie 3): automatic network selection + network settings reset"
+    },
+    "SR_MOB_VOLTE_VOWIFI_TROUBLESHOOT": {
+      "rt_ids": ["6528647e0d27123378b077ac", "6852a96510222c981200a9ac"],
+      "note": "VoLTE + VoWiFi explanations and prerequisites"
+    },
+    "SR_BILLING_REGULARIZE_REACTIVATE": {
+      "rt_ids": ["681db53dcc563f6f92bcbb97", "67ffe10e5bb279b741f3d17d"],
+      "note": "[Fixe] Régler une facture impayée + Fact-0 Retour des services suite régularisation"
+    },
+    "SR_PORTAL_SYNC_DELAY": {
+      "rt_ids": ["6528648b0d27121d72b077ee"],
+      "note": "RT282 - facture pas encore rejetée (closest match: back-office status not yet reflected, wait for email/SMS). No exact RT exists."
+    }
+  },
+  "branch_labels": {
+    "bill_n1_yes": "Rejet confirmé côté back-office",
+    "bill_n1_no": "Simple décalage d'affichage du portail",
+    "bill_n2_yes": "Suspension automatique pour impayé",
+    "bill_n2_no": "Anomalie de compte (mandat expiré, coordonnées invalides)"
+  }
+}

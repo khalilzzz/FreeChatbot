@@ -1,0 +1,112 @@
+{
+  "_comment": "Fictional subscribers for the mock back-office. Each persona triggers a different path in the diagnostic trees.",
+  "subscribers": [
+    {
+      "id": "FBX-0001",
+      "name": "Camille Martin",
+      "offer": "Freebox Révolution",
+      "freebox_model": "Freebox Révolution",
+      "technology": "xDSL",
+      "city": "Rennes",
+      "scenario": "Unstable VDSL line: resyncs, CRC errors, SNR drops in the evening (fixed tree: n1 yes).",
+      "line": {
+        "sync_events_2h": 14,
+        "snr_margin_db": 4.5,
+        "snr_variation_db": 5.0,
+        "crc_per_min": 38,
+        "fec_per_min": 900,
+        "attenuation_db": 32,
+        "offer_down_mbps": 70,
+        "provisioned_down_mbps": 70,
+        "uptime_hours": 3,
+        "firmware": "4.7.9",
+        "speedtests": [
+          {"when": "lun. 10:00", "via": "ethernet", "mbps": 52},
+          {"when": "lun. 21:00", "via": "ethernet", "mbps": 9},
+          {"when": "mar. 21:30", "via": "ethernet", "mbps": 7}
+        ]
+      }
+    },
+    {
+      "id": "FBX-0002",
+      "name": "Julien Petit",
+      "offer": "Freebox Pop",
+      "freebox_model": "Freebox Pop",
+      "technology": "FTTH",
+      "city": "Lyon",
+      "scenario": "Stable fibre line, good Ethernet speed, poor Wi-Fi in the evening (fixed tree: n1 no -> n3 no).",
+      "line": {
+        "sync_events_2h": 0,
+        "crc_per_min": 0,
+        "fec_per_min": 0,
+        "offer_down_mbps": 5000,
+        "provisioned_down_mbps": 5000,
+        "uptime_hours": 410,
+        "firmware": "4.8.12",
+        "speedtests": [
+          {"when": "lun. 10:00", "via": "ethernet", "mbps": 920},
+          {"when": "lun. 21:00", "via": "wifi", "mbps": 38},
+          {"when": "mar. 20:45", "via": "ethernet", "mbps": 905},
+          {"when": "mar. 21:15", "via": "wifi", "mbps": 31}
+        ]
+      }
+    },
+    {
+      "id": "MOB-0003",
+      "name": "Sarah Benali",
+      "offer": "Forfait Free 5G+",
+      "phone": "iPhone 13",
+      "city": "Marseille",
+      "scenario": "Calls drop only in 4G/5G: VoLTE not provisioned on the line (mobile tree: n1 no -> n3 yes).",
+      "mobile": {
+        "volte_enabled": false,
+        "vowifi_enabled": true,
+        "five_g_enabled": true,
+        "area_incident": null,
+        "prb_utilization_pct": 55,
+        "rsrp_dbm": -92,
+        "sinr_db": 14,
+        "handover_fail_pct": 1.2,
+        "sim_auth_errors_24h": 0
+      }
+    },
+    {
+      "id": "MOB-0004",
+      "name": "Thomas Leroy",
+      "offer": "Série Free",
+      "phone": "Samsung Galaxy A54",
+      "city": "Lille",
+      "scenario": "Congested cell near home at peak hours (mobile tree: n1 yes -> n2 yes).",
+      "mobile": {
+        "volte_enabled": true,
+        "vowifi_enabled": false,
+        "five_g_enabled": false,
+        "area_incident": "Capacité réduite sur le site 4G Lille-Fives (travaux), fin estimée sous 72 h",
+        "prb_utilization_pct": 93,
+        "rsrp_dbm": -95,
+        "sinr_db": 11,
+        "handover_fail_pct": 1.8,
+        "sim_auth_errors_24h": 0
+      }
+    },
+    {
+      "id": "FBX-0005",
+      "name": "Nadia Roux",
+      "offer": "Freebox Delta",
+      "freebox_model": "Freebox Delta",
+      "technology": "FTTH",
+      "city": "Toulouse",
+      "scenario": "Direct debit rejected (insufficient funds), TV services restricted (billing tree: n1 yes -> n2 yes).",
+      "billing": {
+        "mandate_status": "active",
+        "last_debit_result": "rejected",
+        "rejection_reason": "Provision insuffisante",
+        "outstanding_eur": 49.99,
+        "suspension": "partial",
+        "suspension_reason": "unpaid",
+        "portal_lag_minutes": 5,
+        "iban_valid": true
+      }
+    }
+  ]
+}
