@@ -109,6 +109,8 @@ def cmd_chat(args: argparse.Namespace) -> None:
 
 
 def cmd_eval(args: argparse.Namespace) -> None:
+    if args.suite == "scenarios":
+        return eval_scenarios()
     from freeassist.evaluation import retrieval
 
     searcher = make_searcher()
@@ -119,6 +121,38 @@ def cmd_eval(args: argparse.Namespace) -> None:
     out.write_text(report, encoding="utf-8")
     console.print(report)
     console.print(f"[green]✓[/] report written to {out}")
+
+
+def eval_scenarios() -> None:
+    """Play eval/scenarios.jsonl against LLM_MODEL, save its JSON, rebuild the comparison table."""
+    import json
+    import re
+
+    from freeassist.assistant import create_assistant
+    from freeassist.evaluation import scenarios
+    from freeassist.llm.client import LLM
+
+    s = load_settings()
+    if not s.llm_model:
+        sys.exit("Set LLM_MODEL (and LLM_BASE_URL / LLM_API_KEY) first. See README.md.")
+    logger = scenarios.RecordingLogger(ROOT / "logs")
+    llm = LLM(s.llm_base_url, s.llm_api_key, s.llm_model)
+    assistant = create_assistant(s, llm, make_searcher(), logger)
+    items = scenarios.load_scenarios(ROOT / "eval" / "scenarios.jsonl")
+    with console.status(f"Playing {len(items)} scenarios with {s.llm_model}..."):
+        result = scenarios.run(assistant, logger, items, s.llm_model)
+
+    out_dir = ROOT / "eval" / "reports" / "scenarios"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    slug = re.sub(r"[^\w.-]+", "_", s.llm_model)
+    (out_dir / f"{slug}.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    results = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(out_dir.glob("*.json"))]
+    report = scenarios.report(results)
+    (ROOT / "eval" / "reports" / "scenarios.md").write_text(report, encoding="utf-8")
+    console.print(report)
+    console.print("[green]✓[/] report written to eval/reports/scenarios.md")
 
 
 def main() -> None:
@@ -143,7 +177,7 @@ def main() -> None:
     p.set_defaults(func=cmd_chat)
 
     p = sub.add_parser("eval", help="run an offline evaluation")
-    p.add_argument("suite", choices=["retrieval"])
+    p.add_argument("suite", choices=["retrieval", "scenarios"])
     p.set_defaults(func=cmd_eval)
 
     args = parser.parse_args()

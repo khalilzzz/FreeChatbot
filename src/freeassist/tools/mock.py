@@ -10,6 +10,7 @@ Summaries are in French: the advisor reads them during the call.
 """
 
 import sqlite3
+import unicodedata
 from datetime import timedelta
 
 from freeassist.tools.base import ToolContext, ToolError, ToolResult, tool
@@ -206,14 +207,20 @@ def sim_health_check(ctx: ToolContext, checks: list[str] | None = None) -> ToolR
 def roaming_tariff(ctx: ToolContext, country: str, plan: str = "") -> ToolResult:
     plan = plan or _plan_key(ctx.subscriber.offer)
     db = sqlite3.connect(f"file:{ctx.index_db.as_posix()}?mode=ro", uri=True)
-    row = db.execute(
-        "SELECT country, tariffs FROM roaming WHERE lower(country) = lower(?) AND plan = ?",
-        (country.strip(), plan),
-    ).fetchone()
+    rows = db.execute("SELECT country, tariffs FROM roaming WHERE plan = ?", (plan,)).fetchall()
     db.close()
-    if row is None:
+    # The DB writes "Etats-Unis"; the LLM may write "États-Unis": compare without accents.
+    match = [r for r in rows if _fold(r[0]) == _fold(country)]
+    if not match:
         raise ToolError(f"pas de tarif pour '{country}' ({plan})")
-    return ToolResult(f"Tarifs depuis {row[0]} ({plan})", {"tariffs": row[1]})
+    name, tariffs = match[0]
+    return ToolResult(f"Tarifs depuis {name} ({plan})", {"tariffs": tariffs})
+
+
+def _fold(text: str) -> str:
+    """Lowercase, no accents, no surrounding spaces: 'États-Unis ' -> 'etats-unis'."""
+    decomposed = unicodedata.normalize("NFD", text.strip().lower())
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
 
 
 def _plan_key(offer: str) -> str:

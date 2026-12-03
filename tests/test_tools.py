@@ -84,3 +84,5 @@ def test_roaming_tariff_uses_the_subscribers_plan(index_db):
     assert "serie_free" in result.summary  # inferred from the "Série Free" offer
     assert "Internet" in result.data["tariffs"]
     assert runner("MOB-0004", index_db).run("roaming_tariff", {"country": "Atlantis"}).error
+    accented = runner("MOB-0004", index_db).run("roaming_tariff", {"country": "États-Unis"})
+    assert accented.summary.startswith("Tarifs depuis Etats-Unis")
