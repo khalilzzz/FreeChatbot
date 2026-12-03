@@ -165,12 +165,17 @@ class Searcher:
         k: int = 5,
         mode: Mode = "hybrid",
         boost_tags: tuple[str, ...] = (),
+        alt_queries: tuple[str, ...] = (),
     ) -> list[Hit]:
+        """Hybrid search. `alt_queries` (e.g. the advisor's raw words next to the LLM's
+        rewrite) are ranked too and fused in the same RRF, so one bad wording cannot hide
+        a document that the other wording finds."""
         rankings = []
-        if mode in ("bm25", "hybrid"):
-            rankings.append(self.bm25_ids(query, source))
-        if mode in ("dense", "hybrid"):
-            rankings.append(self.dense_ids(query, source))
+        for q in (query, *alt_queries):
+            if mode in ("bm25", "hybrid"):
+                rankings.append(self.bm25_ids(q, source))
+            if mode in ("dense", "hybrid"):
+                rankings.append(self.dense_ids(q, source))
 
         scores: dict[int, float] = {}
         for ranking in rankings:

@@ -43,11 +43,13 @@ evidence_quote. When the question is "X or Y?", use the meaning given for yes an
 - "start_diagnosis": the message describes a problem that matches one of the diagnostic \
 trees. Set tree_id.
 - "run_tool": the advisor asks for an action or a check from the tool list. Set \
-tool_name, and tool_argument if the tool needs one.
+tool_name, and tool_argument if the tool needs one. Prices abroad (roaming) for a \
+country are only available through the roaming_tariff tool, not in the knowledge base.
 - "kb_question": the advisor needs information or a procedure. Set search_query.
 - "other": anything else.
 
-Never invent a tree_id or a tool_name that is not listed."""
+Leave the fields that do not apply to the chosen intent null. Never invent a tree_id or \
+a tool_name that is not listed."""
 
 
 ANSWER_SYSTEM = """\

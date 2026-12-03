@@ -161,13 +161,15 @@ class Assistant:
             card = self._node_card(self.engine.view(self.session))
             card.message = "Réponse pas tranchée : reformulez la question à l'abonné."
             return card
-        if d.intent == "start_diagnosis" and d.tree_id in self.trees:
+        # "Answer" with no diagnosis running but a valid tree: the model meant to start it.
+        starts = d.intent == "start_diagnosis" or d.intent == "answer_current_question"
+        if starts and d.tree_id in self.trees:
             return self._start(d.tree_id)
         if d.intent == "run_tool" and d.tool_name in REGISTRY:
             return self._tool(d.tool_name, d.tool_argument)
         # kb_question, "other", or an invalid tree/tool name: fall back to the knowledge base.
         t = time.perf_counter()
-        card = self._kb_answer(d.search_query or text)
+        card = self._kb_answer(d.search_query or text, text)
         record["latency_ms"]["search"] = round((time.perf_counter() - t) * 1000)
         record["retrieved"] = card.sources
         return card
@@ -237,10 +239,14 @@ class Assistant:
             card.copy_text = result.data["tariffs"]
         return card
 
-    def _kb_answer(self, query: str) -> Card:
+    def _kb_answer(self, query: str, raw_text: str) -> Card:
+        """Search with the LLM's rewrite AND the advisor's own words (fused), then answer.
+        Measured in M5: a rewrite that adds "Freebox" lost the right article; the raw
+        words found it first. Fusing both costs one more search (~15 ms)."""
         boost = self.subscriber.boost_tags() if self.subscriber else ()
-        kb = self.searcher.search(query, "kb", k=3, boost_tags=boost)
-        rt = self.searcher.search(query, "rt", k=2, boost_tags=boost)
+        alt = (raw_text,) if raw_text != query else ()
+        kb = self.searcher.search(query, "kb", k=3, boost_tags=boost, alt_queries=alt)
+        rt = self.searcher.search(query, "rt", k=2, boost_tags=boost, alt_queries=alt)
         sources = "\n\n".join(f"[{h.label}] {h.title}\n{h.body[:SOURCE_CHARS]}" for h in kb + rt)
         user = f"Advisor question: {query}\n\nSources:\n{sources}"
         return Card(

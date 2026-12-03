@@ -25,7 +25,7 @@ from typing import Any
 
 from freeassist.assistant import Assistant, TurnLogger
 
-CITATION_RE = re.compile(r"\[([^\]]+)\]")
+CITATION_RE = re.compile(r"\[(?!https?://)([^\]]+)\]")  # a [link] is not a citation
 NO_ANSWER = "Aucune procédure trouvée"
 
 

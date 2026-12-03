@@ -163,3 +163,15 @@ def test_fast_path_words(fake_index_dir, word):
     a.handle("coupures")
     a.handle(word)
     assert len(a.session.path) == 1
+
+
+def test_answer_intent_without_diagnosis_starts_the_named_tree(fake_index_dir):
+    # Seen with Qwen3-8B: intent "answer_current_question" + a valid tree_id, no diagnosis yet.
+    a = make(
+        fake_index_dir,
+        [{"intent": "answer_current_question", "tree_id": "diag_mobile_001", "answer": "yes"}],
+        subscriber="MOB-0003",
+    )
+    card = a.handle("les appels coupent au bout de quelques secondes")
+    assert a.session is not None and a.session.tree.id == "diag_mobile_001"
+    assert a.session.path == [] and card.ask

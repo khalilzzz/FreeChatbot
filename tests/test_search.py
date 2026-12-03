@@ -36,3 +36,9 @@ def test_tag_boost_picks_the_subscribers_freebox(searcher):
 @pytest.mark.parametrize("mode", ["bm25", "dense", "hybrid"])
 def test_all_modes_return_results(searcher, mode):
     assert searcher.search("facture impayée", "kb", k=3, mode=mode)
+
+
+def test_alt_queries_are_fused_with_the_main_query(searcher):
+    alone = {h.ref for h in searcher.search("code PUK", "kb", k=10)}
+    fused = {h.ref for h in searcher.search("zzz", "kb", k=10, alt_queries=("code PUK",))}
+    assert alone & fused  # the alternative wording still brings its documents

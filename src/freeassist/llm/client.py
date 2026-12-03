@@ -15,6 +15,10 @@ from typing import Any
 import openai
 from pydantic import BaseModel, ValidationError
 
+# A decision is ~100 tokens. Without a cap, a model stuck emitting whitespace inside the
+# JSON runs until the timeout (seen in M5: two 30 s timeouts with Mistral-Small).
+MAX_JSON_TOKENS = 400
+
 
 def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
     """Pydantic JSON schema adapted to OpenAI "strict" mode.
@@ -46,9 +50,10 @@ def strict_schema(model: type[BaseModel]) -> dict[str, Any]:
 
 class LLM:
     def __init__(self, base_url: str | None, api_key: str | None, model: str, timeout: float = 30):
-        # max_retries: the SDK retries network errors and 429/5xx with backoff.
+        # One SDK retry on network errors / 429 / 5xx. More retries would leave the advisor
+        # waiting > 1 min on a live call; after a failure the card falls back to oui/non.
         self.client = openai.OpenAI(
-            base_url=base_url, api_key=api_key or "none", timeout=timeout, max_retries=2
+            base_url=base_url, api_key=api_key or "none", timeout=timeout, max_retries=1
         )
         self.model = model
         self._json_schema_supported = True
@@ -79,6 +84,7 @@ class LLM:
                     model=self.model,
                     messages=messages,
                     temperature=0,
+                    max_tokens=MAX_JSON_TOKENS,
                     response_format={
                         "type": "json_schema",
                         "json_schema": {
@@ -96,6 +102,7 @@ class LLM:
             model=self.model,
             messages=[*messages, {"role": "system", "content": schema_hint}],
             temperature=0,
+            max_tokens=MAX_JSON_TOKENS,
             response_format={"type": "json_object"},
         )
         return response.choices[0].message.content or ""
