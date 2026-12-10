@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.cache/
+index/
+logs/
+case.md
+case.pdf
+CLAUDE.md
+.claude/

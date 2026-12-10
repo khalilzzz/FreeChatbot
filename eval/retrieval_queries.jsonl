@@ -1,0 +1,33 @@
+{"query": "box bloquée étape 2", "source": "kb", "type": "exact", "boost": ["Freebox Pop"], "gold": ["307"], "note": "Mon Server Pop reste bloqué sur Étape 2 (subscriber has a Pop)"}
+{"query": "freebox one reste sur étape 2", "source": "kb", "type": "exact", "gold": ["817"], "note": "Ma Freebox One reste bloquée sur Étape 2"}
+{"query": "afficheur 88:88 la box s'allume pas", "source": "kb", "type": "exact", "gold": ["320"], "note": "Boîtier ADSL bloqué sur 88:88"}
+{"query": "l'écran de la freebox affiche PPP", "source": "kb", "type": "exact", "gold": ["323"], "note": "Ma Freebox (boîtier ADSL) affiche PPP"}
+{"query": "installer module SFP+ sur ultra", "source": "kb", "type": "exact", "gold": ["1743"], "note": "Comment installer mon module SFP+ RJ45"}
+{"query": "point rouge sur le server pop", "source": "kb", "type": "exact", "gold": ["316"], "note": "Mon Server Pop affiche un point rouge"}
+{"query": "comment mesurer la vitesse de sa connexion", "source": "kb", "type": "paraphrase", "gold": ["1731"], "note": "Comment tester mon débit internet"}
+{"query": "le wifi capte mal dans la chambre", "source": "kb", "type": "paraphrase", "boost": ["Freebox Delta"], "gold": ["360", "1912"], "note": "Améliorer mon Wi-Fi (Delta variant) or app guide"}
+{"query": "il a perdu le code pour débloquer sa puce", "source": "kb", "type": "paraphrase", "gold": ["874", "875", "929"], "note": "Code PUK articles"}
+{"query": "passer la carte sim physique en esim sur iphone", "source": "kb", "type": "paraphrase", "gold": ["1717"], "note": "Convertir ma carte SIM en eSIM depuis mon iPhone"}
+{"query": "décaler le rdv avec le technicien", "source": "kb", "type": "paraphrase", "gold": ["755"], "note": "Modifier ou annuler mon rendez-vous avec un technicien"}
+{"query": "part en vacances aux états-unis, internet inclus dans son forfait ?", "source": "kb", "type": "paraphrase", "gold": ["986", "988", "1464"], "note": "Destinations incluses / tarifs à l'étranger"}
+{"query": "la télé indique que la connexion est trop lente", "source": "kb", "type": "paraphrase", "gold": ["674"], "note": "Mon téléviseur affiche Erreur de débit"}
+{"query": "programmer un enregistrement à distance depuis son téléphone", "source": "kb", "type": "paraphrase", "boost": ["Freebox Révolution"], "gold": ["209"], "note": "Enregistrer un programme TV à distance (Révolution variant)"}
+{"query": "payer une facture freebox en retard", "source": "kb", "type": "paraphrase", "gold": ["286"], "note": "Régulariser une facture Freebox impayée"}
+{"query": "pas de 5G alors que le téléphone est compatible", "source": "kb", "type": "paraphrase", "gold": ["971"], "note": "Je ne capte pas la 5G avec mon téléphone compatible"}
+{"query": "il déménage, comment transférer la freebox", "source": "kb", "type": "paraphrase", "gold": ["301"], "note": "Comment déménager mon abonnement Freebox"}
+{"query": "RT245", "source": "rt", "type": "exact", "gold": ["6528645429b1ec1fb1cd8ac0"], "note": "RT245 Ouverture ticket incident ADSL"}
+{"query": "RT138", "source": "rt", "type": "exact", "gold": ["652863a756be7fe5cc70fbdb"], "note": "RT138 Débit faible en fibre"}
+{"query": "erreur 38 en envoyant un sms", "source": "rt", "type": "exact", "gold": ["652863a80d2712e212b075f0"], "note": "RT139 Erreur 38 SMS vers l'étranger"}
+{"query": "code RIO mobile", "source": "rt", "type": "exact", "gold": ["65286542d78524f934f95a29"], "note": "RT340 Code RIO - Mobile"}
+{"query": "internet rame le soir en fibre", "source": "rt", "type": "paraphrase", "gold": ["652863a756be7fe5cc70fbdb"], "note": "RT138 Débit faible en fibre"}
+{"query": "la box perd la connexion et redémarre toute seule", "source": "rt", "type": "paraphrase", "gold": ["6528644f0d2712d711b0776a"], "note": "RT242 Pertes de synchro ou reboot en boucle"}
+{"query": "l'abonné devient très agressif au téléphone", "source": "rt", "type": "paraphrase", "gold": ["6528642056be7fcd8670fcd6"], "note": "RT211 Abonné insultant"}
+{"query": "conseiller de tout débrancher pendant les orages", "source": "rt", "type": "paraphrase", "gold": ["652865d3e425595bdd2dcb41"], "note": "RT1 Conseil débranchement Orage"}
+{"query": "les boîtiers CPL ne sont pas reconnus par le server", "source": "rt", "type": "paraphrase", "gold": ["65286382d78524305af9566b"], "note": "RT114 Freeplug server non détecté"}
+{"query": "garder son numéro de portable en arrivant chez Free", "source": "rt", "type": "paraphrase", "gold": ["6528654829b1ecdf7ccd8cfb"], "note": "RT344 Demande de portabilité mobile"}
+{"query": "sa boîte mail est pleine, il ne reçoit plus rien", "source": "rt", "type": "paraphrase", "gold": ["6528658071bce511f3bf9bd0"], "note": "RT380 Email en overquota"}
+{"query": "activer la messagerie visuelle sur iphone", "source": "rt", "type": "paraphrase", "gold": ["652863ec29b1ec76decd8a2b", "6528659bfedb4ac4aeac714a"], "note": "RT183 / RT398 messagerie vocale visuelle iPhone"}
+{"query": "internet du portable très lent en voyage hors de France", "source": "rt", "type": "paraphrase", "gold": ["6528639c56be7f718770fbc1"], "note": "RT131 Lenteurs internet Free Mobile (à l'étranger)"}
+{"query": "quel jour la freebox est prélevée", "source": "rt", "type": "paraphrase", "gold": ["65286589e425595f602dc986"], "note": "RT386 Date prélèvement Freebox"}
+{"query": "a oublié le mot de passe de son espace abonné freebox", "source": "rt", "type": "paraphrase", "gold": ["6528645a29b1ecc37ccd8ac8"], "note": "RT249 Mot de passe Espace Abonné Freebox oublié"}
+{"query": "l'image de la télé se fige, il faut optimiser les freeplugs", "source": "rt", "type": "paraphrase", "gold": ["6528661de425590cc52dcc36", "67f3dc9e053b39a6bc54ae8f"], "note": "RT50 Freezes TV Freeplugs / DdS 16"}
